@@ -17,6 +17,9 @@ jobs:
       # Query GitHub release ensure version is not used
       - name: Check version
         uses: actions/github-script@0.3.0
+        env:
+          REPOSITORY_OWNER: ${{ github.event.repository.owner.name }}
+          REPOSITORY_NAME: ${{ github.event.repository.name }}
         with:
           github-token: ${{secrets.GITHUB_TOKEN}}
           script: |
@@ -31,8 +34,8 @@ jobs:
             }
             try {
               const release = await github.repos.getReleaseByTag({
-                owner: '${{ github.event.repository.owner.name }}',
-                repo: '${{ github.event.repository.name }}',
+                owner: process.env.REPOSITORY_OWNER,
+                repo: process.env.REPOSITORY_NAME,
                 tag: 'v' + runnerVersion
               })
               core.setFailed('Release with same tag already created: ' + release.data.html_url)
